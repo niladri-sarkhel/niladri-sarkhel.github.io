@@ -1,136 +1,139 @@
-import React, { useEffect, useState } from "react";
+import { useState } from "react";
 import { useTheme } from "../context/ThemeContext";
 import { DarkMode, LightMode, Search, Description } from "@mui/icons-material";
 import { ProgressBar } from "./ProgressBar";
-import { CVModal } from "./CVModal";
 
-export const Navbar = ({ onOpenCommandPalette }) => {
+const NAV_LINKS = [
+    { key: "1", id: "home", label: "/home" },
+    { key: "2", id: "about", label: "/about" },
+    { key: "3", id: "projects", label: "/projects" },
+    { key: "4", id: "skills", label: "/skills" },
+    { key: "5", id: "education", label: "/education" },
+];
+
+const MODE_BADGES = {
+    NORMAL: "bg-ctp-mauve text-ctp-base dark:text-ctp-crust",
+    FZF: "bg-ctp-peach text-ctp-base dark:text-ctp-crust",
+    PDF: "bg-ctp-green text-ctp-base dark:text-ctp-crust",
+};
+
+export const Navbar = ({
+    activeSection = "home",
+    mode = "NORMAL",
+    onOpenCommandPalette,
+    onOpenCv,
+}) => {
     const { darkMode, toggleTheme } = useTheme();
-    const [activeSection, setActiveSection] = useState("about");
     const [isFlipping, setIsFlipping] = useState(false);
-    const [isCvOpen, setIsCvOpen] = useState(false);
-
-    useEffect(() => {
-        const sections = ["about", "projects", "skills", "education"];
-        const observerOptions = {
-            root: null,
-            rootMargin: "-20% 0px -60% 0px",
-            threshold: 0,
-        };
-
-        const observerCallback = (entries) => {
-            entries.forEach((entry) => {
-                if (entry.isIntersecting) {
-                    setActiveSection(entry.target.id);
-                }
-            });
-        };
-
-        const observer = new IntersectionObserver(observerCallback, observerOptions);
-
-        sections.forEach((id) => {
-            const element = document.getElementById(id);
-            if (element) observer.observe(element);
-        });
-
-        return () => observer.disconnect();
-    }, []);
 
     const handleThemeToggle = () => {
         setIsFlipping(true);
         toggleTheme();
-        setTimeout(() => setIsFlipping(false), 400);
+        setTimeout(() => setIsFlipping(false), 350);
     };
 
-    const navLinks = [
-        { id: "about", label: "/about" },
-        { id: "projects", label: "/projects" },
-        { id: "skills", label: "/skills" },
-        { id: "education", label: "/education" },
-    ];
+    const modeClass = MODE_BADGES[mode] ?? MODE_BADGES.NORMAL;
 
     return (
-        <header className="fixed top-0 left-0 right-0 z-40 w-full backdrop-blur-md bg-white/90 dark:bg-slate-900/90 border-b border-slate-200 dark:border-blue-900/40 transition-colors">
-            {/* Expanded max-w-6xl to match App.jsx paper container */}
-            <div className="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3 sm:gap-6">
-
-                {/* Left: Branding */}
-                <div className="flex items-center gap-2 shrink-0">
-                    <div className="w-8 h-8 rounded-lg bg-blue-600/20 border border-blue-500/40 flex items-center justify-center text-blue-600 dark:text-blue-400 font-mono font-bold text-sm">
-                        NS
-                    </div>
-                    <span className="hidden md:inline font-mono font-bold text-sm text-slate-800 dark:text-slate-100 tracking-tight">
-                        niladri.sarkhel<span className="text-blue-500">$</span>
-                    </span>
-                </div>
-
-                {/* Center: Search Bar */}
-                <div className="flex-1 max-w-md mx-auto">
-                    <button
-                        onClick={onOpenCommandPalette}
-                        className="w-full flex items-center justify-center gap-2 bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 hover:border-blue-500/50 text-slate-500 dark:text-slate-400 px-3 py-1.5 rounded-md text-xs font-mono transition-all group"
+        <header className="fixed top-0 left-0 right-0 z-40 w-full backdrop-blur-md bg-ctp-mantle/95 border-b border-ctp-surface1 transition-colors">
+            <div className="max-w-6xl mx-auto px-3 sm:px-5 py-2 flex items-center justify-between gap-2 sm:gap-4 font-mono">
+                {/* Left: Vim Mode Indicator + Terminal Prompt */}
+                <a href="#home" className="flex items-center gap-2 shrink-0 group">
+                    <span
+                        className={`px-1.5 py-0.5 rounded-xs text-[10px] font-extrabold tracking-wider uppercase ${modeClass}`}
                     >
-                        <Search className="!text-sm text-slate-400 group-hover:text-blue-500 transition-colors" />
-                        <span className="truncate">Search commands or sections...</span>
-                        <kbd className="hidden md:inline bg-slate-200 dark:bg-slate-800 px-1.5 py-0.5 rounded text-[10px] text-slate-600 dark:text-slate-400 ml-auto">
-                            Ctrl+K
-                        </kbd>
+                        {mode}
+                    </span>
+                    <span className="font-bold text-xs text-ctp-text tracking-tight group-hover:text-ctp-mauve transition-colors">
+                        <span className="text-ctp-green">niladri</span>
+                        <span className="text-ctp-subtext0">@</span>
+                        <span className="text-ctp-lavender">arch</span>
+                        <span className="hidden sm:inline text-ctp-subtext0">:</span>
+                        <span className="hidden sm:inline text-ctp-mauve">~/{activeSection}</span>
+                    </span>
+                </a>
+
+                {/* Center: fzf Trigger Bar */}
+                <div className="flex-1 max-w-xs sm:max-w-sm mx-auto">
+                    <button
+                        type="button"
+                        onClick={onOpenCommandPalette}
+                        className="w-full flex items-center gap-2 bg-ctp-crust border border-ctp-surface0 hover:border-ctp-mauve text-ctp-subtext0 px-2.5 py-1 rounded-sm text-xs transition-colors group cursor-pointer"
+                        aria-label="Open fzf fuzzy finder"
+                    >
+                        <span className="text-ctp-mauve font-bold">❯</span>
+                        <Search className="!text-sm text-ctp-subtext0 group-hover:text-ctp-mauve transition-colors" />
+                        <span className="truncate text-[11px]">fzf --jump</span>
+                        <span className="hidden md:inline-flex items-center gap-1 ml-auto">
+                            <kbd className="bg-ctp-surface0 px-1 py-0.5 rounded-xs text-[10px] text-ctp-subtext1">
+                                /
+                            </kbd>
+                            <kbd className="bg-ctp-surface0 px-1 py-0.5 rounded-xs text-[10px] text-ctp-subtext1">
+                                ^K
+                            </kbd>
+                        </span>
                     </button>
                 </div>
 
-                {/* Right: Links, Resume Chip & Theme Switcher */}
-                <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-                    <nav className="hidden lg:flex items-center gap-4 text-xs font-mono">
-                        {navLinks.map((link) => {
+                {/* Right: Bufferline Tabs, Resume & Flavor Switch */}
+                <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                    <nav aria-label="Primary" className="hidden lg:flex items-center gap-1 text-[11px]">
+                        {NAV_LINKS.map((link) => {
                             const isActive = activeSection === link.id;
                             return (
                                 <a
                                     key={link.id}
                                     href={`#${link.id}`}
-                                    className={`transition-colors duration-150 ${isActive
-                                        ? "text-blue-600 dark:text-blue-400 font-bold border-b-2 border-blue-500 pb-0.5"
-                                        : "text-slate-500 dark:text-slate-400 hover:text-blue-500"
+                                    aria-current={isActive ? "location" : undefined}
+                                    className={`px-2 py-1 rounded-xs border transition-colors ${isActive
+                                        ? "bg-ctp-surface0 border-ctp-mauve text-ctp-mauve font-bold"
+                                        : "border-transparent text-ctp-subtext0 hover:text-ctp-text hover:bg-ctp-surface0/50"
                                         }`}
                                 >
+                                    <span className={isActive ? "text-ctp-pink mr-1" : "text-ctp-overlay1 mr-1"}>
+                                        {link.key}:
+                                    </span>
                                     {link.label}
                                 </a>
                             );
                         })}
                     </nav>
 
-                    {/* My Resume Chip */}
+                    {/* Resume Buffer Chip */}
                     <button
-                        onClick={() => setIsCvOpen(true)}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-mono font-medium rounded-md bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 transition-all cursor-pointer shadow-xs"
-                        title="View Resume"
+                        type="button"
+                        onClick={onOpenCv}
+                        className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium rounded-xs bg-ctp-green/15 hover:bg-ctp-green/25 text-ctp-text dark:text-ctp-green border border-ctp-green/40 transition-colors cursor-pointer"
+                        title="Open Resume (shortcut: r)"
                     >
-                        <Description className="!text-sm" />
-                        <span className="hidden sm:inline">My Resume</span>
-                        <span className="sm:hidden">CV</span>
+                        <Description className="!text-xs text-ctp-green" />
+                        <span className="hidden sm:inline">cv.pdf</span>
+                        <span className="sm:hidden">cv</span>
                     </button>
 
-                    {/* Theme Switcher */}
+                    {/* Mocha / Latte Flavor Toggle */}
                     <button
+                        type="button"
                         onClick={handleThemeToggle}
-                        className="w-8 h-8 rounded-full border border-slate-300 dark:border-slate-800 bg-slate-100 dark:bg-slate-950 text-blue-600 dark:text-blue-400 hover:bg-slate-200 dark:hover:bg-slate-800 flex items-center justify-center transition-all shadow-xs"
-                        title="Toggle Theme"
+                        className="inline-flex items-center gap-1.5 px-2 py-1 rounded-xs border border-ctp-surface1 bg-ctp-crust text-[11px] text-ctp-text hover:border-ctp-mauve transition-colors cursor-pointer"
+                        title={darkMode ? "Switch to Catppuccin Latte (shortcut: t)" : "Switch to Catppuccin Mocha (shortcut: t)"}
+                        aria-label={darkMode ? "Switch to Catppuccin Latte (light theme)" : "Switch to Catppuccin Mocha (dark theme)"}
                     >
-                        <div className={isFlipping ? "animate-flip" : ""}>
-                            {darkMode ? <LightMode className="!text-base" /> : <DarkMode className="!text-base" />}
-                        </div>
+                        <span className={isFlipping ? "animate-flip inline-flex" : "inline-flex"}>
+                            {darkMode ? (
+                                <LightMode className="!text-xs text-ctp-yellow" />
+                            ) : (
+                                <DarkMode className="!text-xs text-ctp-mauve" />
+                            )}
+                        </span>
+                        <span className="hidden xl:inline text-ctp-subtext1">
+                            {darkMode ? "mocha" : "latte"}
+                        </span>
                     </button>
                 </div>
             </div>
 
             <ProgressBar />
-
-            {/* WhatsApp-Style Fullscreen Resume Modal */}
-            <CVModal
-                isOpen={isCvOpen}
-                onClose={() => setIsCvOpen(false)}
-                pdfUrl="/resume.pdf"
-                fileName="Niladri_Sarkhel_CV.pdf"
-            />
         </header>
     );
 };

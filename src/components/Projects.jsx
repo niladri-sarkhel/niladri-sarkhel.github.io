@@ -1,71 +1,258 @@
-import React from "react";
-import { Code, GitHub, Launch } from "@mui/icons-material";
+import { useState } from "react";
+import { GitHub, Launch } from "@mui/icons-material";
+import { TuiPane } from "./TuiPane";
 
-export const Projects = ({ projects }) => {
-    return (
-        <section id="projects" className="py-12 px-6 border-b border-blue-900/20 dark:border-blue-900/30">
-            <div className="mb-8">
-                <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2 mb-1">
-                    <Code className="text-blue-500" /> System Projects
-                </h2>
-                <p className="text-xs font-mono text-slate-500">Selected engineering work with architecture highlights</p>
+const SHORT_HASHES = ["e4c9a12", "9b2f7d4", "3a81e0c", "f6d24b9", "5c0e8a1"];
+
+const ProjectInspector = ({ project, hash }) => (
+    <div className="space-y-4">
+        {/* Repo Header */}
+        <div className="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-ctp-surface0">
+            <div className="space-y-1">
+                <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                    <span className="text-ctp-yellow font-bold">{hash}</span>
+                    <span className="text-ctp-pink font-bold">(HEAD -&gt; main)</span>
+                    <span className="px-1.5 py-0.5 rounded-xs bg-ctp-mauve/15 border border-ctp-mauve/30 text-ctp-mauve text-[10px] uppercase">
+                        {project.category}
+                    </span>
+                </div>
+                <h3 className="text-base sm:text-lg font-extrabold text-ctp-text">
+                    {project.title}
+                </h3>
             </div>
 
-            <div className="space-y-6">
-                {projects.map((project) => (
-                    <div
-                        key={project.id}
-                        className="bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800/80 rounded-xl p-6 hover:border-blue-500/50 transition-all duration-200"
+            <div className="flex items-center gap-2 text-xs">
+                {project.github && (
+                    <a
+                        href={project.github}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xs bg-ctp-surface0 hover:bg-ctp-mauve text-ctp-text hover:text-ctp-base dark:hover:text-ctp-crust border border-ctp-surface1 transition-colors font-semibold"
+                        aria-label={`${project.title} on GitHub`}
                     >
-                        <div className="flex justify-between items-start mb-2">
-                            <span className="text-[10px] font-mono uppercase tracking-wider text-blue-600 dark:text-blue-400 bg-blue-500/10 border border-blue-500/20 px-2 py-0.5 rounded">
-                                {project.category}
+                        <GitHub className="!text-sm" />
+                        <span>repo</span>
+                    </a>
+                )}
+                {project.live && (
+                    <a
+                        href={project.live}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xs bg-ctp-green/15 hover:bg-ctp-green/25 text-ctp-text dark:text-ctp-green border border-ctp-green/40 transition-colors font-semibold"
+                        aria-label={`${project.title} live demo`}
+                    >
+                        <Launch className="!text-sm text-ctp-green" />
+                        <span>live</span>
+                    </a>
+                )}
+            </div>
+        </div>
+
+        {/* Commit / README Summary */}
+        <p className="text-xs sm:text-sm text-ctp-subtext1 leading-relaxed">
+            {project.description}
+        </p>
+
+        {/* lazygit Diff Box: Architecture Highlights */}
+        <div className="bg-ctp-crust border border-ctp-surface0 rounded-sm overflow-hidden text-xs">
+            <div className="px-3 py-1.5 bg-ctp-mantle border-b border-ctp-surface0 flex items-center justify-between text-[11px]">
+                <span className="text-ctp-sapphire font-bold">
+                    diff --git a/{project.id}/architecture.md b/{project.id}/architecture.md
+                </span>
+                <span className="text-ctp-green font-bold shrink-0 ml-2">
+                    +{project.architecture.length}
+                </span>
+            </div>
+            <div className="p-3 space-y-1.5">
+                <div className="text-[11px] text-ctp-lavender">
+                    @@ -0,0 +1,{project.architecture.length} @@ Architecture Highlights
+                </div>
+                <ul className="space-y-1">
+                    {project.architecture.map((item, idx) => (
+                        <li
+                            key={idx}
+                            className="flex items-start gap-2 px-1.5 py-0.5 rounded-xs bg-ctp-green/8 text-ctp-text"
+                        >
+                            <span className="text-ctp-overlay0 select-none w-4 text-right shrink-0">
+                                {idx + 1}
                             </span>
-                            <div className="flex gap-2 text-slate-500">
-                                {project.github && (
-                                    <a href={project.github} target="_blank" rel="noreferrer" className="hover:text-blue-500 transition-colors">
-                                        <GitHub className="!text-lg" />
-                                    </a>
-                                )}
-                                {project.live && (
-                                    <a href={project.live} target="_blank" rel="noreferrer" className="hover:text-blue-500 transition-colors">
-                                        <Launch className="!text-lg" />
-                                    </a>
-                                )}
-                            </div>
-                        </div>
+                            <span className="text-ctp-green font-bold shrink-0">+</span>
+                            <span className="text-ctp-subtext1">{item}</span>
+                        </li>
+                    ))}
+                </ul>
+            </div>
+        </div>
 
-                        <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100 mb-2">{project.title}</h3>
-                        <p className="text-slate-600 dark:text-slate-300 text-xs md:text-sm leading-relaxed mb-4">{project.description}</p>
-
-                        {/* Architecture Highlights Box */}
-                        <div className="bg-slate-100 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800/60 rounded-lg p-3 font-mono text-xs mb-4">
-                            <span className="text-blue-600 dark:text-blue-400 font-bold block mb-1 text-[11px]">
-                // Architecture Highlights
-                            </span>
-                            <ul className="space-y-1 text-slate-600 dark:text-slate-400">
-                                {project.architecture.map((item, idx) => (
-                                    <li key={idx} className="flex items-start gap-1.5">
-                                        <span className="text-blue-500">›</span> {item}
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
-
-                        {/* Tech Badges */}
-                        <div className="flex flex-wrap gap-1.5">
-                            {project.tech.map((t) => (
-                                <span
-                                    key={t}
-                                    className="bg-slate-200/60 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[11px] font-mono px-2 py-0.5 rounded border border-slate-300 dark:border-slate-700/50"
-                                >
-                                    {t}
-                                </span>
-                            ))}
-                        </div>
-                    </div>
+        {/* Dependencies / Stack */}
+        <div className="space-y-2">
+            <span className="text-[11px] text-ctp-subtext0 block">
+                <span className="text-ctp-mauve">$</span> deps --list ({project.tech.length})
+            </span>
+            <div className="flex flex-wrap gap-1.5">
+                {project.tech.map((t) => (
+                    <span
+                        key={t}
+                        className="bg-ctp-surface0/80 text-ctp-text text-[11px] px-2 py-0.5 rounded-xs border border-ctp-surface1"
+                    >
+                        <span className="text-ctp-teal mr-1">▪</span>
+                        {t}
+                    </span>
                 ))}
             </div>
+        </div>
+    </div>
+);
+
+export const Projects = ({ projects, selectedProjectId, onSelectProject }) => {
+    const [viewMode, setViewMode] = useState("split");
+
+    const activeIndex = Math.max(
+        0,
+        projects.findIndex((p) => p.id === selectedProjectId)
+    );
+    const activeProject = projects[activeIndex] ?? projects[0];
+
+    const stepProject = (delta) => {
+        const nextIdx = (activeIndex + delta + projects.length) % projects.length;
+        onSelectProject?.(projects[nextIdx].id);
+    };
+
+    return (
+        <section id="projects" className="py-6 px-4 sm:px-6 font-mono">
+            <TuiPane
+                title="[3] ~/projects — lazygit"
+                rightLabel={
+                    <span className="inline-flex items-center gap-2">
+                        <span>{activeIndex + 1} of {projects.length}</span>
+                        <button
+                            type="button"
+                            onClick={() => setViewMode((v) => (v === "split" ? "all" : "split"))}
+                            className="text-ctp-mauve hover:text-ctp-pink font-bold cursor-pointer"
+                            title="Toggle split inspector or expand all projects"
+                        >
+                            [{viewMode === "split" ? "expand all" : "split view"}]
+                        </button>
+                    </span>
+                }
+                accent="sapphire"
+                className="p-4 sm:p-5 pt-6"
+            >
+                {viewMode === "split" ? (
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                        {/* Left Pane: lazygit Repository / Commit List */}
+                        <TuiPane
+                            title="repositories"
+                            rightLabel="↑/↓ select"
+                            accent="lavender"
+                            bg="bg-ctp-crust/80"
+                            labelBg="bg-ctp-mantle"
+                            className="lg:col-span-5 p-3 pt-4 flex flex-col justify-between gap-3"
+                        >
+                            <div role="listbox" aria-label="Projects list" className="space-y-1">
+                                {projects.map((project, idx) => {
+                                    const isSelected = project.id === activeProject.id;
+                                    const hash = SHORT_HASHES[idx % SHORT_HASHES.length];
+                                    return (
+                                        <button
+                                            key={project.id}
+                                            type="button"
+                                            role="option"
+                                            aria-selected={isSelected}
+                                            onClick={() => onSelectProject?.(project.id)}
+                                            className={`w-full text-left px-2.5 py-2 rounded-xs border transition-colors cursor-pointer ${isSelected
+                                                ? "bg-ctp-surface0 border-ctp-mauve text-ctp-text"
+                                                : "border-transparent hover:bg-ctp-surface0/50 text-ctp-subtext1"
+                                                }`}
+                                        >
+                                            <div className="flex items-center justify-between gap-2 text-xs">
+                                                <span className="flex items-center gap-2 min-w-0">
+                                                    <span
+                                                        className={`font-bold shrink-0 ${isSelected ? "text-ctp-mauve" : "text-ctp-overlay0"}`}
+                                                        aria-hidden="true"
+                                                    >
+                                                        {isSelected ? "▌" : " "}
+                                                    </span>
+                                                    <span className="text-[10px] text-ctp-yellow shrink-0">
+                                                        {hash}
+                                                    </span>
+                                                    <span className={`truncate ${isSelected ? "font-bold text-ctp-text" : ""}`}>
+                                                        {project.title}
+                                                    </span>
+                                                </span>
+                                                <span className="text-[10px] text-ctp-subtext0 shrink-0">
+                                                    {isSelected ? "▸" : `0${idx + 1}`}
+                                                </span>
+                                            </div>
+                                            <div className="pl-4 mt-1 flex items-center justify-between text-[10px] text-ctp-subtext0">
+                                                <span className="text-ctp-sapphire">{project.category}</span>
+                                                <span>{project.tech.length} deps</span>
+                                            </div>
+                                        </button>
+                                    );
+                                })}
+                            </div>
+
+                            {/* Prev / Next Controls */}
+                            <div className="pt-2 border-t border-ctp-surface0 flex items-center justify-between text-[11px]">
+                                <button
+                                    type="button"
+                                    onClick={() => stepProject(-1)}
+                                    className="px-2 py-0.5 rounded-xs bg-ctp-surface0 hover:bg-ctp-surface1 text-ctp-text cursor-pointer transition-colors"
+                                >
+                                    ← prev
+                                </button>
+                                <span className="text-ctp-subtext0 text-[10px]">
+                                    {activeProject.id}
+                                </span>
+                                <button
+                                    type="button"
+                                    onClick={() => stepProject(1)}
+                                    className="px-2 py-0.5 rounded-xs bg-ctp-surface0 hover:bg-ctp-surface1 text-ctp-text cursor-pointer transition-colors"
+                                >
+                                    next →
+                                </button>
+                            </div>
+                        </TuiPane>
+
+                        {/* Right Pane: lazygit Diff & Details Inspector */}
+                        <TuiPane
+                            title={`inspector — ${activeProject.id}`}
+                            rightLabel="patch view"
+                            accent="mauve"
+                            active
+                            bg="bg-ctp-base/95"
+                            labelBg="bg-ctp-mantle"
+                            className="lg:col-span-7 p-4 sm:p-5 pt-5"
+                        >
+                            <ProjectInspector
+                                project={activeProject}
+                                hash={SHORT_HASHES[activeIndex % SHORT_HASHES.length]}
+                            />
+                        </TuiPane>
+                    </div>
+                ) : (
+                    <div className="space-y-4">
+                        {projects.map((project, idx) => (
+                            <TuiPane
+                                key={project.id}
+                                title={`0${idx + 1} · ${project.id}`}
+                                rightLabel={project.category}
+                                accent={idx % 2 === 0 ? "mauve" : "sapphire"}
+                                bg="bg-ctp-base/95"
+                                labelBg="bg-ctp-mantle"
+                                className="p-4 sm:p-5 pt-5"
+                            >
+                                <ProjectInspector
+                                    project={project}
+                                    hash={SHORT_HASHES[idx % SHORT_HASHES.length]}
+                                />
+                            </TuiPane>
+                        ))}
+                    </div>
+                )}
+            </TuiPane>
         </section>
     );
 };

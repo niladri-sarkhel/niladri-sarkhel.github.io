@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
 export const ProgressBar = () => {
     const [scrollProgress, setScrollProgress] = useState(0);
@@ -13,16 +13,16 @@ export const ProgressBar = () => {
             }
         };
 
-        window.addEventListener("scroll", updateScrollProgress);
-        updateScrollProgress(); // Initial check
+        window.addEventListener("scroll", updateScrollProgress, { passive: true });
+        updateScrollProgress();
 
         return () => window.removeEventListener("scroll", updateScrollProgress);
     }, []);
 
     return (
-        <div className="w-full bg-slate-200/50 dark:bg-slate-800/50 h-1 overflow-hidden">
+        <div className="w-full bg-ctp-surface0/60 h-[2px] overflow-hidden">
             <div
-                className="bg-blue-600 dark:bg-blue-500 h-full transition-all duration-75 ease-out"
+                className="bg-gradient-to-r from-ctp-mauve via-ctp-pink to-ctp-lavender h-full transition-all duration-75 ease-out"
                 style={{ width: `${scrollProgress}%` }}
             />
         </div>

@@ -1,6 +1,6 @@
-import React, { useEffect } from "react";
+import { useEffect } from "react";
 import { createPortal } from "react-dom";
-import { Close, Download, OpenInNew, Description } from "@mui/icons-material";
+import { Close, Download, OpenInNew } from "@mui/icons-material";
 
 export const CVModal = ({
     isOpen,
@@ -8,12 +8,14 @@ export const CVModal = ({
     pdfUrl = "/resume.pdf",
     fileName = "Niladri_Sarkhel_CV.pdf",
 }) => {
-    // Lock background scroll and attach Escape listener
     useEffect(() => {
         if (!isOpen) return;
 
         const handleKeyDown = (e) => {
-            if (e.key === "Escape") onClose();
+            if (e.key === "Escape" || e.key === "q") {
+                e.preventDefault();
+                onClose();
+            }
         };
 
         document.body.style.overflow = "hidden";
@@ -29,53 +31,62 @@ export const CVModal = ({
 
     return createPortal(
         <div
-            className="fixed inset-0 z-50 flex flex-col bg-slate-950/90 backdrop-blur-md animate-fadeIn"
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Document preview: ${fileName}`}
+            className="fixed inset-0 z-50 flex flex-col bg-ctp-crust/90 backdrop-blur-md font-mono"
             onClick={onClose}
         >
-            {/* Top Toolbar */}
+            {/* zathura TUI Top Toolbar */}
             <div
-                className="flex items-center justify-between px-4 py-3 bg-slate-900 border-b border-slate-800 text-slate-100 select-none shrink-0"
+                className="flex items-center justify-between px-4 py-2.5 bg-ctp-mantle border-b border-ctp-surface1 text-ctp-text select-none shrink-0 gap-3"
                 onClick={(e) => e.stopPropagation()}
             >
-                <div className="flex items-center gap-3">
-                    <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center">
-                        <Description className="!text-xl" />
-                    </div>
-                    <div>
-                        <h3 className="text-sm font-semibold tracking-wide text-slate-200">
-                            {fileName}
+                <div className="flex items-center gap-2.5 min-w-0">
+                    <span className="px-1.5 py-0.5 rounded-xs bg-ctp-green text-ctp-base dark:text-ctp-crust font-extrabold text-[10px] tracking-wider shrink-0">
+                        PDF
+                    </span>
+                    <div className="min-w-0">
+                        <h3 className="text-xs sm:text-sm font-bold text-ctp-text truncate">
+                            zathura — {fileName}
                         </h3>
-                        <p className="text-xs text-slate-400">Document Preview</p>
+                        <p className="text-[10px] text-ctp-subtext0 hidden sm:block">
+                            ~/documents/{fileName} · [q / esc] close
+                        </p>
                     </div>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 shrink-0 text-xs">
                     <a
                         href={pdfUrl}
                         download={fileName}
-                        className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-200 bg-slate-800 hover:bg-emerald-600 hover:text-white rounded-lg transition-colors shadow-sm"
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-bold text-ctp-base dark:text-ctp-crust bg-ctp-mauve hover:bg-ctp-lavender rounded-xs transition-colors"
                         title="Download PDF"
                     >
-                        <Download className="!text-base" />
-                        <span className="hidden sm:inline">Download</span>
+                        <Download className="!text-sm" />
+                        <span className="hidden sm:inline">[d] download</span>
                     </a>
 
                     <a
                         href={pdfUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="p-2 text-slate-400 hover:text-slate-100 hover:bg-slate-800 rounded-lg transition-colors flex items-center justify-center"
+                        className="inline-flex items-center gap-1 px-2 py-1 text-[11px] text-ctp-subtext1 hover:text-ctp-text bg-ctp-surface0 hover:bg-ctp-surface1 rounded-xs transition-colors"
                         title="Open in new tab"
                     >
-                        <OpenInNew className="!text-base" />
+                        <OpenInNew className="!text-sm" />
+                        <span className="hidden md:inline">[o] tab</span>
                     </a>
 
                     <button
+                        type="button"
                         onClick={onClose}
-                        className="p-2 text-slate-400 hover:text-red-400 hover:bg-slate-800 rounded-lg transition-colors flex items-center justify-center cursor-pointer"
-                        title="Close viewer"
+                        className="inline-flex items-center gap-1 px-2 py-1 text-[11px] text-ctp-subtext1 hover:text-ctp-red bg-ctp-surface0 hover:bg-ctp-surface1 rounded-xs transition-colors cursor-pointer"
+                        title="Close viewer (q or Esc)"
+                        aria-label="Close viewer"
                     >
-                        <Close className="!text-xl" />
+                        <span className="hidden md:inline">[q]</span>
+                        <Close className="!text-sm" />
                     </button>
                 </div>
             </div>
@@ -85,7 +96,7 @@ export const CVModal = ({
                 className="flex-1 min-h-0 w-full p-2 sm:p-4 flex justify-center items-center"
                 onClick={(e) => e.stopPropagation()}
             >
-                <div className="w-full h-full max-w-5xl bg-slate-900 rounded-xl overflow-hidden border border-slate-800 shadow-2xl">
+                <div className="w-full h-full max-w-5xl bg-ctp-base rounded-md overflow-hidden border border-ctp-surface1 shadow-2xl">
                     <iframe
                         src={pdfUrl}
                         className="w-full h-full border-none"
