@@ -1,68 +1,95 @@
-import { TuiPane } from "./TuiPane";
+import { SectionHeader, TuiPane } from "./TuiPane";
+
+const EDUCATION_ASCII = [
+    "███████╗██████╗ ██╗   ██╗ ██████╗ █████╗ ████████╗██╗ ██████╗ ███╗   ██╗",
+    "██╔════╝██╔══██╗██║   ██║██╔════╝██╔══██╗╚══██╔══╝██║██╔═══██╗████╗  ██║",
+    "█████╗  ██║  ██║██║   ██║██║     ███████║   ██║   ██║██║   ██║██╔██╗ ██║",
+    "██╔══╝  ██║  ██║██║   ██║██║     ██╔══██║   ██║   ██║██║   ██║██║╚██╗██║",
+    "███████╗██████╔╝╚██████╔╝╚██████╗██║  ██║   ██║   ██║╚██████╔╝██║ ╚████║",
+    "╚══════╝╚═════╝  ╚═════╝  ╚═════╝╚═╝  ╚═╝   ╚═╝   ╚═╝ ╚═════╝ ╚═╝  ╚═══╝",
+].join("\n");
 
 export const Education = ({ education }) => {
+    const focusItems = education?.focus ?? [];
+
+    const metaRows = [
+        { label: "Institution", value: education.institution, color: "text-ctp-peach" },
+        { label: "Location", value: education.location, color: "text-ctp-text" },
+        { label: "Period", value: education.period, color: "text-ctp-lavender" },
+    ];
+
     return (
-        <section id="education" className="py-6 px-4 sm:px-6 font-mono">
-            <TuiPane
-                title="[5] ~/education — git log --graph"
-                rightLabel="HEAD -> main"
-                accent="peach"
-                className="p-4 sm:p-5 pt-6"
-            >
-                <div className="bg-ctp-crust/80 border border-ctp-surface0 rounded-sm p-4 sm:p-5 text-xs space-y-4">
-                    {/* Git Log Commit Header */}
-                    <div className="space-y-1.5">
-                        <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-ctp-mauve font-extrabold">*</span>
-                            <span className="text-ctp-yellow font-bold">commit btech-cse</span>
-                            <span className="text-ctp-pink font-bold">(HEAD -&gt; main, tag: {education.period})</span>
-                        </div>
-                        <div className="flex items-start gap-2.5 text-ctp-subtext1">
-                            <span className="text-ctp-surface2 select-none">│</span>
-                            <div>
-                                <span className="text-ctp-subtext0">Author:   </span>
-                                <span className="text-ctp-peach font-semibold">{education.institution}</span>
-                            </div>
-                        </div>
-                        <div className="flex items-start gap-2.5 text-ctp-subtext1">
-                            <span className="text-ctp-surface2 select-none">│</span>
-                            <div>
-                                <span className="text-ctp-subtext0">Location: </span>
-                                <span>{education.location}</span>
-                            </div>
-                        </div>
-                        <div className="flex items-start gap-2.5">
-                            <span className="text-ctp-surface2 select-none">│</span>
-                            <h3 className="text-sm sm:text-base font-extrabold text-ctp-text pt-1">
-                                {education.degree}
-                            </h3>
-                        </div>
+        <section
+            aria-label="Education"
+            className="w-full min-h-full flex flex-col justify-between gap-5 font-mono"
+        >
+            <SectionHeader ascii={EDUCATION_ASCII} />
+
+            <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+                {/* Left: Degree Overview */}
+                <TuiPane
+                    title="degree"
+                    rightLabel={education.period}
+                    accent="peach"
+                    bg="bg-ctp-mantle/80"
+                    labelBg="bg-ctp-base"
+                    className="lg:col-span-6 p-6 sm:p-7 pt-7 flex flex-col justify-between gap-6 animate-stagger-1"
+                >
+                    <div className="space-y-4">
+                        <span className="inline-block px-2.5 py-1 rounded-xs bg-ctp-surface0 text-ctp-peach text-xs font-bold">
+                            {education.period}
+                        </span>
+
+                        <h2 className="text-2xl sm:text-3xl font-extrabold text-ctp-text leading-snug">
+                            {education.degree}
+                        </h2>
+
+                        <p className="text-sm text-ctp-subtext1 leading-relaxed">
+                            Undergraduate computer science foundation centered on backend systems,
+                            databases, automated testing, and containerized deployment workflows.
+                        </p>
                     </div>
 
-                    {/* Tree-Style Core Focus Areas */}
-                    <div className="pt-3 border-t border-ctp-surface0 space-y-1.5">
-                        <div className="text-ctp-lavender font-bold text-[11px] mb-2">
-                            ~/education/core-focus/
-                        </div>
-                        <ul className="space-y-1.5">
-                            {education.focus.map((item, idx) => {
-                                const isLast = idx === education.focus.length - 1;
-                                return (
-                                    <li key={item} className="flex items-start gap-2 text-xs">
-                                        <span
-                                            aria-hidden="true"
-                                            className="text-ctp-peach select-none shrink-0"
-                                        >
-                                            {isLast ? "└──" : "├──"}
-                                        </span>
-                                        <span className="text-ctp-text">{item}</span>
-                                    </li>
-                                );
-                            })}
-                        </ul>
+                    <div className="pt-4 border-t border-ctp-surface0 space-y-2.5 text-xs sm:text-[13px]">
+                        {metaRows.map((row) => (
+                            <div key={row.label} className="grid grid-cols-[6.5rem_1fr] gap-2">
+                                <span className="text-ctp-subtext0">{row.label}</span>
+                                <span className={`font-medium ${row.color}`}>{row.value}</span>
+                            </div>
+                        ))}
                     </div>
-                </div>
-            </TuiPane>
+                </TuiPane>
+
+                {/* Right: Core Focus Areas Tree */}
+                <TuiPane
+                    title="core focus areas"
+                    rightLabel={`${focusItems.length} topics`}
+                    accent="lavender"
+                    bg="bg-ctp-mantle/80"
+                    labelBg="bg-ctp-base"
+                    className="lg:col-span-6 p-6 sm:p-7 pt-7 flex flex-col justify-center animate-stagger-2"
+                >
+                    <ul className="space-y-3 text-xs sm:text-sm">
+                        {focusItems.map((item, idx) => {
+                            const isLast = idx === focusItems.length - 1;
+                            return (
+                                <li
+                                    key={item}
+                                    className="flex items-center gap-3 bg-ctp-crust/75 border border-ctp-surface0 hover:border-ctp-surface1 rounded-sm px-4 py-3.5 transition-all duration-150 hover:translate-x-1"
+                                >
+                                    <span
+                                        aria-hidden="true"
+                                        className="text-ctp-peach select-none shrink-0 font-bold"
+                                    >
+                                        {isLast ? "└──" : "├──"}
+                                    </span>
+                                    <span className="text-ctp-text font-medium">{item}</span>
+                                </li>
+                            );
+                        })}
+                    </ul>
+                </TuiPane>
+            </div>
         </section>
     );
 };

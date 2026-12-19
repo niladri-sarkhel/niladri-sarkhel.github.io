@@ -1,24 +1,35 @@
-import { useEffect, useState } from "react";
-import { ThemeProvider, useTheme } from "./context/ThemeContext";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight } from "@mui/icons-material";
 import { portfolioData } from "#data";
 
 import { Navbar } from "./components/Navbar";
 import { Home } from "./components/Home";
 import { Hero } from "./components/Hero";
-import { Projects } from "./components/Projects";
 import { Skills } from "./components/Skills";
+import { Projects } from "./components/Projects";
 import { Education } from "./components/Education";
+import { VerticalCarouselNav } from "./components/VerticalCarouselNav";
 import { CommandPalette } from "./components/CommandPalette";
 import { CVModal } from "./components/CVModal";
-import { Footer } from "./components/Footer";
-import { StatusLine } from "./components/StatusLine";
 import { AuroraBackground } from "./components/AuroraBackground";
 
-const SECTION_IDS = ["home", "about", "projects", "skills", "education"];
+const SECTIONS = [
+    { id: "home", label: "/home", color: "text-ctp-pink" },
+    { id: "about", label: "/about", color: "text-ctp-mauve" },
+    { id: "skills", label: "/skills", color: "text-ctp-teal" },
+    { id: "projects", label: "/projects", color: "text-ctp-sapphire" },
+    { id: "education", label: "/education", color: "text-ctp-peach" },
+];
 
-function MainLayout() {
-    const { toggleTheme } = useTheme();
-    const [activeSection, setActiveSection] = useState("home");
+const getInitialSectionIndex = () => {
+    const hash = window.location.hash.replace("#", "").toLowerCase();
+    const idx = SECTIONS.findIndex((s) => s.id === hash);
+    return idx >= 0 ? idx : 0;
+};
+
+export default function App() {
+    const [activeIndex, setActiveIndex] = useState(getInitialSectionIndex);
+    const [direction, setDirection] = useState("next");
     const [paletteOpen, setPaletteOpen] = useState(false);
     const [cvOpen, setCvOpen] = useState(false);
     const [selectedProjectId, setSelectedProjectId] = useState(
@@ -26,40 +37,78 @@ function MainLayout() {
     );
     const [skillCategory, setSkillCategory] = useState("All");
 
-    const mode = paletteOpen ? "FZF" : cvOpen ? "PDF" : "NORMAL";
+    const slideContainerRef = useRef(null);
+    const wheelLockRef = useRef(0);
+    const touchStartYRef = useRef(null);
 
-    // Scroll spy across TUI sections
-    useEffect(() => {
-        const observer = new IntersectionObserver(
-            (entries) => {
-                entries.forEach((entry) => {
-                    if (entry.isIntersecting) {
-                        setActiveSection(entry.target.id);
-                    }
-                });
-            },
-            {
-                root: null,
-                rootMargin: "-20% 0px -60% 0px",
-                threshold: 0,
+    const goToSection = useCallback((targetIndex, forcedDirection = null) => {
+        const total = SECTIONS.length;
+        const wrapped = ((targetIndex % total) + total) % total;
+        setActiveIndex((prev) => {
+            if (wrapped === prev) return prev;
+            setDirection(forcedDirection ?? (wrapped > prev ? "next" : "prev"));
+            window.history.replaceState(null, "", `#${SECTIONS[wrapped].id}`);
+            if (slideContainerRef.current) {
+                slideContainerRef.current.scrollTop = 0;
             }
-        );
-
-        SECTION_IDS.forEach((id) => {
-            const el = document.getElementById(id);
-            if (el) observer.observe(el);
+            return wrapped;
         });
-
-        return () => observer.disconnect();
     }, []);
 
-    // Vim / TUI global keyboard navigation
+    const goNext = useCallback(() => {
+        goToSection(activeIndex + 1, "next");
+    }, [activeIndex, goToSection]);
+
+    const goPrev = useCallback(() => {
+        goToSection(activeIndex - 1, "prev");
+    }, [activeIndex, goToSection]);
+
+    // Sync browser hashchange (back/forward navigation)
     useEffect(() => {
-        const jumpTo = (id) => {
-            const el = document.getElementById(id);
-            if (el) el.scrollIntoView({ behavior: "smooth" });
+        const onHashChange = () => {
+            const idx = getInitialSectionIndex();
+            goToSection(idx);
+        };
+        window.addEventListener("hashchange", onHashChange);
+        return () => window.removeEventListener("hashchange", onHashChange);
+    }, [goToSection]);
+
+    // Wheel-driven vertical carousel navigation (respecting internal scroll on small viewports)
+    useEffect(() => {
+        const handleWheel = (e) => {
+            if (paletteOpen || cvOpen) return;
+
+            const container = slideContainerRef.current;
+            if (container) {
+                const canScrollDown =
+                    container.scrollTop + container.clientHeight < container.scrollHeight - 2;
+                const canScrollUp = container.scrollTop > 2;
+
+                if (e.deltaY > 0 && canScrollDown) return;
+                if (e.deltaY < 0 && canScrollUp) return;
+            }
+
+            if (Math.abs(e.deltaY) < 18) return;
+
+            e.preventDefault();
+
+            const now = Date.now();
+            if (now - wheelLockRef.current < 620) return;
+
+            wheelLockRef.current = now;
+            if (e.deltaY > 0) {
+                goNext();
+            } else {
+                goPrev();
+            }
         };
 
+        window.addEventListener("wheel", handleWheel, { passive: false });
+        return () => window.removeEventListener("wheel", handleWheel);
+    }, [paletteOpen, cvOpen, goNext, goPrev]);
+
+    // Keyboard navigation
+    useEffect(() => {
         const handleKeyDown = (e) => {
             if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
                 e.preventDefault();
@@ -68,7 +117,6 @@ function MainLayout() {
                 return;
             }
 
-            // Skip single-key shortcuts when typing or when an overlay is open
             const tag = e.target?.tagName?.toLowerCase();
             if (
                 tag === "input" ||
@@ -87,34 +135,109 @@ function MainLayout() {
                 e.preventDefault();
                 setPaletteOpen(true);
             } else if (e.key >= "1" && e.key <= "5") {
-                jumpTo(SECTION_IDS[Number(e.key) - 1]);
-            } else if (e.key === "t") {
-                toggleTheme();
-            } else if (e.key === "r") {
-                setCvOpen(true);
-            } else if (e.key === "j") {
-                window.scrollBy({ top: 140, behavior: "smooth" });
-            } else if (e.key === "k") {
-                window.scrollBy({ top: -140, behavior: "smooth" });
-            } else if (e.key === "G") {
-                window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "smooth" });
-            } else if (e.key === "g") {
-                window.scrollTo({ top: 0, behavior: "smooth" });
+                goToSection(Number(e.key) - 1);
+            } else if (e.key === "ArrowDown" || e.key === "PageDown" || e.key === "j") {
+                e.preventDefault();
+                goNext();
+            } else if (e.key === "ArrowUp" || e.key === "PageUp" || e.key === "k") {
+                e.preventDefault();
+                goPrev();
+            } else if (e.key === "Home") {
+                e.preventDefault();
+                goToSection(0);
+            } else if (e.key === "End") {
+                e.preventDefault();
+                goToSection(SECTIONS.length - 1);
             }
         };
 
         window.addEventListener("keydown", handleKeyDown);
         return () => window.removeEventListener("keydown", handleKeyDown);
-    }, [paletteOpen, cvOpen, toggleTheme]);
+    }, [paletteOpen, cvOpen, goToSection, goNext, goPrev]);
+
+    const handleTouchStart = (e) => {
+        if (paletteOpen || cvOpen) return;
+        touchStartYRef.current = e.touches[0]?.clientY ?? null;
+    };
+
+    const handleTouchEnd = (e) => {
+        if (paletteOpen || cvOpen || touchStartYRef.current === null) return;
+        const endY = e.changedTouches[0]?.clientY;
+        if (typeof endY !== "number") return;
+
+        const deltaY = touchStartYRef.current - endY;
+        touchStartYRef.current = null;
+
+        if (Math.abs(deltaY) < 55) return;
+
+        const container = slideContainerRef.current;
+        if (container) {
+            const canScrollDown =
+                container.scrollTop + container.clientHeight < container.scrollHeight - 2;
+            const canScrollUp = container.scrollTop > 2;
+            if (deltaY > 0 && canScrollDown) return;
+            if (deltaY < 0 && canScrollUp) return;
+        }
+
+        if (deltaY > 0) goNext();
+        else goPrev();
+    };
+
+    const currentSection = SECTIONS[activeIndex] ?? SECTIONS[0];
+
+    const renderActiveSection = () => {
+        switch (currentSection.id) {
+            case "home":
+                return (
+                    <Home
+                        data={portfolioData.profile}
+                        projectCount={portfolioData.projects.length}
+                        onSelectSection={goToSection}
+                        onOpenCommandPalette={() => setPaletteOpen(true)}
+                        onOpenCv={() => setCvOpen(true)}
+                    />
+                );
+            case "about":
+                return <Hero data={portfolioData.profile} />;
+            case "skills":
+                return (
+                    <Skills
+                        skills={portfolioData.skills}
+                        activeCategory={skillCategory}
+                        onSelectCategory={setSkillCategory}
+                    />
+                );
+            case "projects":
+                return (
+                    <Projects
+                        projects={portfolioData.projects}
+                        selectedProjectId={selectedProjectId}
+                        onSelectProject={setSelectedProjectId}
+                    />
+                );
+            case "education":
+                return (
+                    <Education
+                        education={portfolioData.education}
+                    />
+                );
+            default:
+                return null;
+        }
+    };
+
+    const prevSection = SECTIONS[(activeIndex - 1 + SECTIONS.length) % SECTIONS.length];
+    const nextSection = SECTIONS[(activeIndex + 1) % SECTIONS.length];
 
     return (
-        <div className="relative min-h-screen bg-ctp-crust text-ctp-text font-mono transition-colors duration-200">
+        <div className="relative h-dvh w-full overflow-hidden bg-ctp-crust text-ctp-text font-mono flex flex-col">
             <AuroraBackground />
 
-            {/* Top Bufferline / Tmux Header */}
+            {/* Top Navigation Bar */}
             <Navbar
-                activeSection={activeSection}
-                mode={mode}
+                sections={SECTIONS}
+                activeIndex={activeIndex}
+                onSelectSection={goToSection}
                 onOpenCommandPalette={() => {
                     setCvOpen(false);
                     setPaletteOpen(true);
@@ -125,46 +248,86 @@ function MainLayout() {
                 }}
             />
 
-            {/* Centered TUI Workspace Frame */}
-            <div className="relative z-10 max-w-6xl mx-auto min-h-screen pt-14 bg-ctp-base/95 border-x border-ctp-surface1 shadow-2xl flex flex-col transition-colors duration-200">
-                <main className="flex-1">
-                    <Home
-                        data={portfolioData.profile}
-                        projectCount={portfolioData.projects.length}
-                        onOpenCommandPalette={() => setPaletteOpen(true)}
-                        onOpenCv={() => setCvOpen(true)}
-                    />
-                    <Hero data={portfolioData.profile} />
-                    <Projects
-                        projects={portfolioData.projects}
-                        selectedProjectId={selectedProjectId}
-                        onSelectProject={setSelectedProjectId}
-                    />
-                    <Skills
-                        skills={portfolioData.skills}
-                        activeCategory={skillCategory}
-                        onSelectCategory={setSkillCategory}
-                    />
-                    <Education education={portfolioData.education} />
-                </main>
+            {/* Single-Section Vertical Carousel Workspace */}
+            <div className="relative z-10 flex-1 min-h-0 w-full flex flex-col md:flex-row md:justify-center overflow-hidden">
+                {/* Left symmetry spacer so max-w-6xl stays aligned with Navbar */}
+                <div className="hidden md:block w-14 shrink-0" aria-hidden="true" />
 
-                <Footer profile={portfolioData.profile} />
+                {/* Centered Bordered TUI Container */}
+                <div
+                    onTouchStart={handleTouchStart}
+                    onTouchEnd={handleTouchEnd}
+                    className="flex-1 min-h-0 max-w-6xl w-full bg-ctp-base/95 border-x border-ctp-surface0 shadow-2xl flex flex-col overflow-hidden"
+                >
+                    <main
+                        ref={slideContainerRef}
+                        className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-5 sm:px-8"
+                    >
+                        <div
+                            key={currentSection.id}
+                            className={`min-h-full flex flex-col py-6 sm:py-7 ${
+                                direction === "next"
+                                    ? "animate-slide-next"
+                                    : "animate-slide-prev"
+                            }`}
+                        >
+                            {renderActiveSection()}
+                        </div>
+                    </main>
+
+                    {/* Docked Bottom Navigation Bar (Always Visible Across All Sections) */}
+                    <div className="shrink-0 border-t border-ctp-surface0 bg-ctp-base/95 px-5 sm:px-8 py-3 flex items-center justify-between gap-3 text-[11px] text-ctp-subtext0 select-none">
+                        <span className="truncate">
+                            Scroll or use ↑ / ↓ keys to browse sections
+                        </span>
+                        <div className="flex items-center gap-3 shrink-0">
+                            <button
+                                type="button"
+                                onClick={goPrev}
+                                title={`Previous: ${prevSection.label}`}
+                                aria-label={`Previous section: ${prevSection.label}`}
+                                className={`inline-flex items-center gap-0.5 px-2 py-1 rounded-xs bg-ctp-surface0/60 hover:bg-ctp-surface0 font-bold transition-colors cursor-pointer group ${prevSection.color}`}
+                            >
+                                <ChevronLeft className="!text-sm transition-transform duration-150 group-hover:-translate-x-0.5" />
+                                <span>prev</span>
+                            </button>
+                            <button
+                                type="button"
+                                onClick={goNext}
+                                title={`Next: ${nextSection.label}`}
+                                aria-label={`Next section: ${nextSection.label}`}
+                                className={`inline-flex items-center gap-0.5 px-2 py-1 rounded-xs bg-ctp-surface0/60 hover:bg-ctp-surface0 font-bold transition-colors cursor-pointer group ${nextSection.color}`}
+                            >
+                                <span>next</span>
+                                <ChevronRight className="!text-sm transition-transform duration-150 group-hover:translate-x-0.5" />
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Vertical Carousel Control Just Outside Container */}
+                <VerticalCarouselNav
+                    sections={SECTIONS}
+                    activeIndex={activeIndex}
+                    onSelect={goToSection}
+                    onPrev={goPrev}
+                    onNext={goNext}
+                />
             </div>
 
-            {/* Bottom Neovim Lualine Statusbar */}
-            <StatusLine activeSection={activeSection} mode={mode} />
-
-            {/* fzf Fuzzy Finder Overlay */}
+            {/* Quick Search Modal */}
             <CommandPalette
                 isOpen={paletteOpen}
                 onClose={() => setPaletteOpen(false)}
                 data={portfolioData}
+                sections={SECTIONS}
+                onSelectSection={goToSection}
                 onSelectProject={setSelectedProjectId}
                 onSelectSkillCategory={setSkillCategory}
                 onOpenCv={() => setCvOpen(true)}
             />
 
-            {/* zathura TUI Resume Modal */}
+            {/* Resume Preview Modal */}
             <CVModal
                 isOpen={cvOpen}
                 onClose={() => setCvOpen(false)}
@@ -172,13 +335,5 @@ function MainLayout() {
                 fileName="Niladri_Sarkhel_CV.pdf"
             />
         </div>
-    );
-}
-
-export default function App() {
-    return (
-        <ThemeProvider>
-            <MainLayout />
-        </ThemeProvider>
     );
 }

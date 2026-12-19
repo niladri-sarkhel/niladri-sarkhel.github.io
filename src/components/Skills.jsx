@@ -1,18 +1,27 @@
-import { TuiPane } from "./TuiPane";
+import { SectionHeader, TuiPane } from "./TuiPane";
+import { SkillIcon } from "./SkillIcon";
 
 const CATEGORY_ACCENTS = [
-    { accent: "mauve", text: "text-ctp-mauve", bar: "▰▰▰▰▰▰▰▰▱▱" },
-    { accent: "sapphire", text: "text-ctp-sapphire", bar: "▰▰▰▰▰▰▰▰▰▱" },
-    { accent: "teal", text: "text-ctp-teal", bar: "▰▰▰▰▰▰▰▰▱▱" },
-    { accent: "pink", text: "text-ctp-pink", bar: "▰▰▰▰▰▰▰▱▱▱" },
-    { accent: "yellow", text: "text-ctp-yellow", bar: "▰▰▰▰▰▰▰▱▱▱" },
-    { accent: "peach", text: "text-ctp-peach", bar: "▰▰▰▰▰▰▰▰▰▱" },
-    { accent: "lavender", text: "text-ctp-lavender", bar: "▰▰▰▰▰▰▰▱▱▱" },
+    { accent: "mauve", text: "text-ctp-mauve" },
+    { accent: "sapphire", text: "text-ctp-sapphire" },
+    { accent: "teal", text: "text-ctp-teal" },
+    { accent: "pink", text: "text-ctp-pink" },
+    { accent: "yellow", text: "text-ctp-yellow" },
+    { accent: "peach", text: "text-ctp-peach" },
+    { accent: "lavender", text: "text-ctp-lavender" },
 ];
+
+const SKILLS_ASCII = [
+    "███████╗██╗  ██╗██╗██╗     ██╗     ███████╗",
+    "██╔════╝██║ ██╔╝██║██║     ██║     ██╔════╝",
+    "███████╗█████╔╝ ██║██║     ██║     ███████╗",
+    "╚════██║██╔═██╗ ██║██║     ██║     ╚════██║",
+    "███████║██║  ██╗██║███████╗███████╗███████║",
+    "╚══════╝╚═╝  ╚═╝╚═╝╚══════╝╚══════╝╚══════╝",
+].join("\n");
 
 export const Skills = ({ skills, activeCategory = "All", onSelectCategory }) => {
     const entries = Object.entries(skills);
-    const totalSkills = entries.reduce((sum, [, items]) => sum + items.length, 0);
 
     const visibleEntries =
         activeCategory === "All"
@@ -20,71 +29,70 @@ export const Skills = ({ skills, activeCategory = "All", onSelectCategory }) => 
             : entries.filter(([category]) => category === activeCategory);
 
     return (
-        <section id="skills" className="py-6 px-4 sm:px-6 font-mono">
-            <TuiPane
-                title="[4] ~/skills — btop capability monitor"
-                rightLabel={`${totalSkills} pkgs · ${entries.length} modules`}
-                accent="teal"
-                className="p-4 sm:p-5 pt-6"
-            >
-                {/* btop Filter Bar */}
-                <div className="flex flex-wrap items-center gap-1.5 pb-4 mb-4 border-b border-ctp-surface0 text-[11px]">
-                    <span className="text-ctp-subtext0 mr-1">filter:</span>
-                    {["All", ...entries.map(([cat]) => cat)].map((cat) => {
-                        const isSelected = activeCategory === cat;
-                        return (
-                            <button
-                                key={cat}
-                                type="button"
-                                onClick={() => onSelectCategory?.(cat)}
-                                className={`px-2 py-0.5 rounded-xs border transition-colors cursor-pointer ${isSelected
-                                    ? "bg-ctp-mauve text-ctp-base dark:text-ctp-crust border-ctp-mauve font-bold"
-                                    : "bg-ctp-crust/80 text-ctp-subtext1 border-ctp-surface0 hover:border-ctp-mauve/60 hover:text-ctp-text"
-                                    }`}
-                            >
-                                {cat === "All" ? "all" : cat}
-                            </button>
-                        );
-                    })}
-                </div>
+        <section aria-label="Skills" className="w-full min-h-full flex flex-col gap-5 font-mono">
+            <SectionHeader ascii={SKILLS_ASCII} />
 
-                {/* btop Multi-Panel Module Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {visibleEntries.map(([category, items]) => {
-                        const origIdx = entries.findIndex(([c]) => c === category);
-                        const style = CATEGORY_ACCENTS[origIdx % CATEGORY_ACCENTS.length];
-                        return (
-                            <TuiPane
-                                key={category}
-                                title={category}
-                                rightLabel={`${items.length} pkgs`}
-                                accent={style.accent}
-                                bg="bg-ctp-crust/80"
-                                labelBg="bg-ctp-mantle"
-                                className="p-4 pt-5"
-                            >
-                                <div className="flex items-center justify-between text-[10px] mb-3 pb-2 border-b border-ctp-surface0">
-                                    <span className="text-ctp-subtext0">module load</span>
-                                    <span aria-hidden="true" className={`tracking-widest ${style.text}`}>
-                                        {style.bar}
+            {/* Centered Category Filter Bar */}
+            <div
+                role="tablist"
+                aria-label="Filter skills by category"
+                className="flex flex-wrap items-center justify-center gap-2 pb-4 border-b border-ctp-surface0 animate-stagger-1"
+            >
+                {["All", ...entries.map(([cat]) => cat)].map((cat) => {
+                    const isSelected = activeCategory === cat;
+                    return (
+                        <button
+                            key={cat}
+                            type="button"
+                            role="tab"
+                            aria-selected={isSelected}
+                            onClick={() => onSelectCategory?.(cat)}
+                            className={`px-3 py-1.5 rounded-sm text-xs transition-colors cursor-pointer ${isSelected
+                                ? "bg-ctp-mauve text-ctp-crust font-bold"
+                                : "bg-ctp-mantle/90 text-ctp-subtext1 border border-ctp-surface0 hover:bg-ctp-surface0/70 hover:text-ctp-text"
+                                }`}
+                        >
+                            {cat}
+                        </button>
+                    );
+                })}
+            </div>
+
+            {/* Spacious Multi-Column Skill Dashboards */}
+            <div
+                className={`flex-1 grid gap-4 content-center animate-stagger-2 ${visibleEntries.length === 1
+                    ? "grid-cols-1"
+                    : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
+                    }`}
+            >
+                {visibleEntries.map(([category, items]) => {
+                    const origIdx = entries.findIndex(([c]) => c === category);
+                    const style = CATEGORY_ACCENTS[origIdx % CATEGORY_ACCENTS.length];
+                    return (
+                        <TuiPane
+                            key={category}
+                            title={category}
+                            rightLabel={`${items.length} items`}
+                            accent={style.accent}
+                            bg="bg-ctp-mantle/80"
+                            labelBg="bg-ctp-base"
+                            className="p-4 sm:p-5 pt-6 flex flex-col justify-start"
+                        >
+                            <div className="flex flex-wrap gap-2">
+                                {items.map((skill) => (
+                                    <span
+                                        key={skill}
+                                        className="inline-flex items-center gap-2 bg-ctp-crust/80 border border-ctp-surface0 hover:bg-ctp-surface0/75 text-ctp-text text-[13px] px-3 py-1.5 rounded-xs transition-all duration-150 hover:-translate-y-0.5"
+                                    >
+                                        <span>{skill}</span>
+                                        <SkillIcon name={skill} />
                                     </span>
-                                </div>
-                                <div className="flex flex-wrap gap-1.5">
-                                    {items.map((skill) => (
-                                        <span
-                                            key={skill}
-                                            className="bg-ctp-base border border-ctp-surface0 hover:border-ctp-mauve/60 text-ctp-text text-xs px-2 py-0.5 rounded-xs transition-colors"
-                                        >
-                                            <span className={`${style.text} mr-1`}>›</span>
-                                            {skill}
-                                        </span>
-                                    ))}
-                                </div>
-                            </TuiPane>
-                        );
-                    })}
-                </div>
-            </TuiPane>
+                                ))}
+                            </div>
+                        </TuiPane>
+                    );
+                })}
+            </div>
         </section>
     );
 };

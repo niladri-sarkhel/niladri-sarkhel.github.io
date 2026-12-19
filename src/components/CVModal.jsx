@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
-import { Close, Download, OpenInNew } from "@mui/icons-material";
+import { Close, Download, OpenInNew, Description } from "@mui/icons-material";
 
 export const CVModal = ({
     isOpen,
@@ -12,19 +12,14 @@ export const CVModal = ({
         if (!isOpen) return;
 
         const handleKeyDown = (e) => {
-            if (e.key === "Escape" || e.key === "q") {
+            if (e.key === "Escape") {
                 e.preventDefault();
                 onClose();
             }
         };
 
-        document.body.style.overflow = "hidden";
         window.addEventListener("keydown", handleKeyDown);
-
-        return () => {
-            document.body.style.overflow = "unset";
-            window.removeEventListener("keydown", handleKeyDown);
-        };
+        return () => window.removeEventListener("keydown", handleKeyDown);
     }, [isOpen, onClose]);
 
     if (!isOpen) return null;
@@ -37,21 +32,21 @@ export const CVModal = ({
             className="fixed inset-0 z-50 flex flex-col bg-ctp-crust/90 backdrop-blur-md font-mono"
             onClick={onClose}
         >
-            {/* zathura TUI Top Toolbar */}
+            {/* Top Toolbar */}
             <div
                 className="flex items-center justify-between px-4 py-2.5 bg-ctp-mantle border-b border-ctp-surface1 text-ctp-text select-none shrink-0 gap-3"
                 onClick={(e) => e.stopPropagation()}
             >
                 <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="px-1.5 py-0.5 rounded-xs bg-ctp-green text-ctp-base dark:text-ctp-crust font-extrabold text-[10px] tracking-wider shrink-0">
-                        PDF
+                    <span className="p-1.5 rounded-sm bg-ctp-green/15 text-ctp-green flex items-center justify-center shrink-0">
+                        <Description className="!text-base" />
                     </span>
                     <div className="min-w-0">
                         <h3 className="text-xs sm:text-sm font-bold text-ctp-text truncate">
-                            zathura — {fileName}
+                            {fileName}
                         </h3>
                         <p className="text-[10px] text-ctp-subtext0 hidden sm:block">
-                            ~/documents/{fileName} · [q / esc] close
+                            Resume Preview
                         </p>
                     </div>
                 </div>
@@ -60,11 +55,11 @@ export const CVModal = ({
                     <a
                         href={pdfUrl}
                         download={fileName}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-bold text-ctp-base dark:text-ctp-crust bg-ctp-mauve hover:bg-ctp-lavender rounded-xs transition-colors"
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-bold text-ctp-crust bg-ctp-mauve hover:bg-ctp-lavender rounded-xs transition-colors"
                         title="Download PDF"
                     >
                         <Download className="!text-sm" />
-                        <span className="hidden sm:inline">[d] download</span>
+                        <span className="hidden sm:inline">Download</span>
                     </a>
 
                     <a
@@ -75,17 +70,16 @@ export const CVModal = ({
                         title="Open in new tab"
                     >
                         <OpenInNew className="!text-sm" />
-                        <span className="hidden md:inline">[o] tab</span>
+                        <span className="hidden md:inline">New Tab</span>
                     </a>
 
                     <button
                         type="button"
                         onClick={onClose}
                         className="inline-flex items-center gap-1 px-2 py-1 text-[11px] text-ctp-subtext1 hover:text-ctp-red bg-ctp-surface0 hover:bg-ctp-surface1 rounded-xs transition-colors cursor-pointer"
-                        title="Close viewer (q or Esc)"
-                        aria-label="Close viewer"
+                        title="Close preview"
+                        aria-label="Close preview"
                     >
-                        <span className="hidden md:inline">[q]</span>
                         <Close className="!text-sm" />
                     </button>
                 </div>
