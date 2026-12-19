@@ -25,7 +25,7 @@ const ABOUT_ASCII = [
 
 export const Hero = ({ data }) => {
     return (
-        <section aria-label="About" className="w-full min-h-full flex flex-col justify-between gap-5 font-mono">
+        <section aria-label="About" className="w-full flex-1 flex flex-col justify-between gap-5 font-mono">
             <SectionHeader ascii={ABOUT_ASCII} />
 
             <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">

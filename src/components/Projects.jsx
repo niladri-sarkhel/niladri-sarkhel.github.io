@@ -23,7 +23,7 @@ export const Projects = ({ projects, selectedProjectId, onSelectProject }) => {
     };
 
     return (
-        <section aria-label="Projects" className="w-full min-h-full flex flex-col gap-4 font-mono">
+        <section aria-label="Projects" className="w-full flex-1 flex flex-col gap-4 font-mono">
             <SectionHeader ascii={PROJECTS_ASCII} />
 
             <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">

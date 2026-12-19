@@ -114,6 +114,19 @@ body {
     animation: asciiShimmer 12s ease-in-out infinite;
   }
 
+  /* ASCII Palette Swatch with Tiled Clip Texture matching Main Header */
+  .ascii-swatch-tile {
+    background-image: linear-gradient(
+      135deg,
+      var(--swatch-color) 0%,
+      color-mix(in oklab, var(--swatch-color) 85%, white) 55%,
+      var(--swatch-color) 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
   .animate-slide-next {
     animation: slideInFromBottom 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
@@ -229,7 +242,8 @@ body {
 }
 
 @media (forced-colors: active) {
-  .ascii-banner-text {
+  .ascii-banner-text,
+  .ascii-swatch-tile {
     background-image: none;
     color: CanvasText;
     -webkit-text-fill-color: currentColor;

@@ -21,7 +21,7 @@ export const Education = ({ education }) => {
     return (
         <section
             aria-label="Education"
-            className="w-full min-h-full flex flex-col justify-between gap-5 font-mono"
+            className="w-full flex-1 flex flex-col justify-between gap-5 font-mono"
         >
             <SectionHeader ascii={EDUCATION_ASCII} />
 

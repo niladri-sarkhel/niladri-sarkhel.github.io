@@ -9,6 +9,7 @@ import { Skills } from "./components/Skills";
 import { Projects } from "./components/Projects";
 import { Education } from "./components/Education";
 import { VerticalCarouselNav } from "./components/VerticalCarouselNav";
+import { WindowTitleBar } from "./components/WindowTitleBar";
 import { CommandPalette } from "./components/CommandPalette";
 import { CVModal } from "./components/CVModal";
 import { AuroraBackground } from "./components/AuroraBackground";
@@ -253,19 +254,22 @@ export default function App() {
                 {/* Left symmetry spacer so max-w-6xl stays aligned with Navbar */}
                 <div className="hidden md:block w-14 shrink-0" aria-hidden="true" />
 
-                {/* Centered Bordered TUI Container */}
+                {/* Centered Window TUI Container */}
                 <div
                     onTouchStart={handleTouchStart}
                     onTouchEnd={handleTouchEnd}
-                    className="flex-1 min-h-0 max-w-6xl w-full bg-ctp-base/95 border-x border-ctp-surface0 shadow-2xl flex flex-col overflow-hidden"
+                    className="flex-1 min-h-0 max-w-6xl w-full md:my-3 md:rounded-xl bg-ctp-base/95 border-x md:border border-ctp-surface0 shadow-2xl flex flex-col overflow-hidden"
                 >
+                    {/* Section Window Title Bar */}
+                    <WindowTitleBar section={currentSection} />
+
                     <main
                         ref={slideContainerRef}
                         className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-5 sm:px-8"
                     >
                         <div
                             key={currentSection.id}
-                            className={`min-h-full flex flex-col py-6 sm:py-7 ${
+                            className={`min-h-full flex flex-col py-4 sm:py-5 ${
                                 direction === "next"
                                     ? "animate-slide-next"
                                     : "animate-slide-prev"

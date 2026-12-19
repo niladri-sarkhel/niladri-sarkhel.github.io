@@ -29,7 +29,7 @@ export const Skills = ({ skills, activeCategory = "All", onSelectCategory }) => 
             : entries.filter(([category]) => category === activeCategory);
 
     return (
-        <section aria-label="Skills" className="w-full min-h-full flex flex-col gap-5 font-mono">
+        <section aria-label="Skills" className="w-full flex-1 flex flex-col gap-5 font-mono">
             <SectionHeader ascii={SKILLS_ASCII} />
 
             {/* Centered Category Filter Bar */}

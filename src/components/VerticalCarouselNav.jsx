@@ -12,14 +12,14 @@ export const VerticalCarouselNav = ({
             {/* Desktop / Tablet: Vertical Carousel Control Just Outside Container */}
             <aside
                 aria-label="Section carousel controls"
-                className="hidden md:flex relative z-30 w-14 shrink-0 flex-col items-center justify-center gap-6 pl-4 select-none"
+                className="hidden md:flex relative z-30 w-14 shrink-0 flex-col items-center justify-center gap-3 pl-4 select-none"
             >
-                {/* Vertical Indicator Pills / Dots */}
+                {/* Vertical Indicator Pills / Dots in Matching Floating Container */}
                 <div
                     role="tablist"
                     aria-orientation="vertical"
                     aria-label="Portfolio sections"
-                    className="flex flex-col items-center gap-3"
+                    className="w-9 py-3 rounded-lg border border-ctp-surface1 bg-ctp-mantle/95 flex flex-col items-center gap-3"
                 >
                     {sections.map((section, idx) => {
                         const isActive = idx === activeIndex;
