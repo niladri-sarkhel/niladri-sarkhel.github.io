@@ -170,16 +170,61 @@ export const portfolioData = {
     },
   ],
 
-  education: {
-    degree: "B.Tech in Computer Science & Engineering (2021 - 2025)",
-    institution: "Supreme Knowledge Foundation (MAKAUT)",
-    period: "2021 – 2025",
-    location: "West Bengal, India",
-    focus: [
-      "Relational & NoSQL Database Modeling",
-      "Automated Testing (Jest / Supertest)",
-      "Docker & Containerization",
-      "CI/CD Pipelines & GitHub Actions",
-    ],
-  },
+  education: [
+    {
+      degree: "B.Tech in Computer Science & Engg.",
+      period: "2021 - 2025",
+      // scoreType: "cgpa",
+      // scoreValue: "6.7",
+      scoreType: "percentage",
+      scoreValue: "64.0",
+      scoreTotal: "10.0",
+      institution: "Supreme Knowledge Foundation, MAKAUT",
+      location: "West Bengal, India",
+    },
+    {
+      degree: "Higher Secondary / Class XII",
+      period: "2019 - 2021",
+      scoreType: "percentage",
+      scoreValue: "73.2",
+      scoreTotal: "",
+      institution: "Ramnagar Abinash High School, WBCHSE",
+      location: "West Bengal, India",
+    },
+    {
+      degree: "Secondary / Class X",
+      period: "2018 - 2019",
+      scoreType: "percentage",
+      scoreValue: "77.4",
+      scoreTotal: "",
+      institution: "Ramnagar Abinash High School, WBBSE",
+      location: "West Bengal, India",
+    },
+  ],
+
+  coursework: [
+    "Data Structures & Algorithms",
+    "Design & Analysis of Algorithms",
+    "Operating Systems",
+    "Database Management Systems (DBMS)",
+    "Computer Networks",
+    "Object-Oriented Programming",
+    "Software Engineering",
+    "Computer Architecture",
+  ],
+
+  languages: [
+    {
+      language: "English",
+      proficiency: "Professional",
+    },
+    {
+      language: "Hindi",
+      proficiency: "Conversational",
+    },
+    {
+      language: "Bengali",
+      proficiency: "Native",
+    },
+  ],
 };

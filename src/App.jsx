@@ -39,16 +39,21 @@ export default function App() {
     const [skillCategory, setSkillCategory] = useState("All");
 
     const slideContainerRef = useRef(null);
-    const wheelLockRef = useRef(0);
-    const touchStartYRef = useRef(null);
 
-    const goToSection = useCallback((targetIndex, forcedDirection = null) => {
+    const goToSection = useCallback((targetIndex, options = {}) => {
+        const { forcedDirection = null, pushHistory = true } = options;
         const total = SECTIONS.length;
         const wrapped = ((targetIndex % total) + total) % total;
+
         setActiveIndex((prev) => {
             if (wrapped === prev) return prev;
             setDirection(forcedDirection ?? (wrapped > prev ? "next" : "prev"));
-            window.history.replaceState(null, "", `#${SECTIONS[wrapped].id}`);
+
+            const nextHash = `#${SECTIONS[wrapped].id}`;
+            if (pushHistory && window.location.hash !== nextHash) {
+                window.history.pushState(null, "", nextHash);
+            }
+
             if (slideContainerRef.current) {
                 slideContainerRef.current.scrollTop = 0;
             }
@@ -57,56 +62,27 @@ export default function App() {
     }, []);
 
     const goNext = useCallback(() => {
-        goToSection(activeIndex + 1, "next");
+        goToSection(activeIndex + 1, { forcedDirection: "next" });
     }, [activeIndex, goToSection]);
 
     const goPrev = useCallback(() => {
-        goToSection(activeIndex - 1, "prev");
+        goToSection(activeIndex - 1, { forcedDirection: "prev" });
     }, [activeIndex, goToSection]);
 
-    // Sync browser hashchange (back/forward navigation)
+    // Sync browser Back/Forward history navigation without pushing duplicate entries
     useEffect(() => {
-        const onHashChange = () => {
+        const syncFromLocation = () => {
             const idx = getInitialSectionIndex();
-            goToSection(idx);
+            goToSection(idx, { pushHistory: false });
         };
-        window.addEventListener("hashchange", onHashChange);
-        return () => window.removeEventListener("hashchange", onHashChange);
+
+        window.addEventListener("popstate", syncFromLocation);
+        window.addEventListener("hashchange", syncFromLocation);
+        return () => {
+            window.removeEventListener("popstate", syncFromLocation);
+            window.removeEventListener("hashchange", syncFromLocation);
+        };
     }, [goToSection]);
-
-    // Wheel-driven vertical carousel navigation (respecting internal scroll on small viewports)
-    useEffect(() => {
-        const handleWheel = (e) => {
-            if (paletteOpen || cvOpen) return;
-
-            const container = slideContainerRef.current;
-            if (container) {
-                const canScrollDown =
-                    container.scrollTop + container.clientHeight < container.scrollHeight - 2;
-                const canScrollUp = container.scrollTop > 2;
-
-                if (e.deltaY > 0 && canScrollDown) return;
-                if (e.deltaY < 0 && canScrollUp) return;
-            }
-
-            if (Math.abs(e.deltaY) < 18) return;
-
-            e.preventDefault();
-
-            const now = Date.now();
-            if (now - wheelLockRef.current < 620) return;
-
-            wheelLockRef.current = now;
-            if (e.deltaY > 0) {
-                goNext();
-            } else {
-                goPrev();
-            }
-        };
-
-        window.addEventListener("wheel", handleWheel, { passive: false });
-        return () => window.removeEventListener("wheel", handleWheel);
-    }, [paletteOpen, cvOpen, goNext, goPrev]);
 
     // Keyboard navigation
     useEffect(() => {
@@ -156,34 +132,6 @@ export default function App() {
         return () => window.removeEventListener("keydown", handleKeyDown);
     }, [paletteOpen, cvOpen, goToSection, goNext, goPrev]);
 
-    const handleTouchStart = (e) => {
-        if (paletteOpen || cvOpen) return;
-        touchStartYRef.current = e.touches[0]?.clientY ?? null;
-    };
-
-    const handleTouchEnd = (e) => {
-        if (paletteOpen || cvOpen || touchStartYRef.current === null) return;
-        const endY = e.changedTouches[0]?.clientY;
-        if (typeof endY !== "number") return;
-
-        const deltaY = touchStartYRef.current - endY;
-        touchStartYRef.current = null;
-
-        if (Math.abs(deltaY) < 55) return;
-
-        const container = slideContainerRef.current;
-        if (container) {
-            const canScrollDown =
-                container.scrollTop + container.clientHeight < container.scrollHeight - 2;
-            const canScrollUp = container.scrollTop > 2;
-            if (deltaY > 0 && canScrollDown) return;
-            if (deltaY < 0 && canScrollUp) return;
-        }
-
-        if (deltaY > 0) goNext();
-        else goPrev();
-    };
-
     const currentSection = SECTIONS[activeIndex] ?? SECTIONS[0];
 
     const renderActiveSection = () => {
@@ -220,6 +168,8 @@ export default function App() {
                 return (
                     <Education
                         education={portfolioData.education}
+                        coursework={portfolioData.coursework}
+                        languages={portfolioData.languages}
                     />
                 );
             default:
@@ -255,11 +205,7 @@ export default function App() {
                 <div className="hidden md:block w-14 shrink-0" aria-hidden="true" />
 
                 {/* Centered Window TUI Container */}
-                <div
-                    onTouchStart={handleTouchStart}
-                    onTouchEnd={handleTouchEnd}
-                    className="flex-1 min-h-0 max-w-6xl w-full md:my-3 md:rounded-xl bg-ctp-base/95 border-x md:border border-ctp-surface0 shadow-2xl flex flex-col overflow-hidden"
-                >
+                <div className="flex-1 min-h-0 max-w-6xl w-full md:my-3 md:rounded-xl bg-ctp-base/95 border-x md:border border-ctp-surface0 shadow-2xl flex flex-col overflow-hidden">
                     {/* Section Window Title Bar */}
                     <WindowTitleBar section={currentSection} />
 
@@ -282,7 +228,7 @@ export default function App() {
                     {/* Docked Bottom Navigation Bar (Always Visible Across All Sections) */}
                     <div className="shrink-0 border-t border-ctp-surface0 bg-ctp-base/95 px-5 sm:px-8 py-3 flex items-center justify-between gap-3 text-[11px] text-ctp-subtext0 select-none">
                         <span className="truncate">
-                            Scroll or use ↑ / ↓ keys to browse sections
+                            Use ↑ / ↓, 1–5, or Ctrl+K to navigate
                         </span>
                         <div className="flex items-center gap-3 shrink-0">
                             <button

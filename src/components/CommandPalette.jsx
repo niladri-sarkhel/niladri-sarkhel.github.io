@@ -73,11 +73,14 @@ export const CommandPalette = ({
                 sectionIndex: 4,
                 previewTitle: "/education — Academic Background",
                 previewLines: [
-                    data.education.degree,
-                    `${data.education.institution} — ${data.education.location}`,
-                    data.education.period,
+                    ...(Array.isArray(data.education)
+                        ? data.education.map((e) => `${e.degree} (${e.period})`)
+                        : []),
                     "",
-                    ...data.education.focus.map((f) => `• ${f}`),
+                    ...(data.coursework ? data.coursework.slice(0, 4).map((c) => `› ${c}`) : []),
+                    ...(data.languages
+                        ? ["", `Languages: ${data.languages.map((l) => `${l.language} (${l.proficiency})`).join(" · ")}`]
+                        : []),
                 ],
             },
         ];
